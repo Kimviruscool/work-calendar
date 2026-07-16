@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Calendar — Profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+    <!-- 상단 네비게이션 -->
+    <nav class="topnav">
+        <div class="nav-left"></div>
+        <div class="nav-right">
+            <img th:if="${profileImage != null}" th:src="@{'/uploads/' + ${profileImage}}" class="avatar-img" alt="프로필 사진">
+            <span th:unless="${profileImage != null}" class="avatar-fallback" th:text="${#strings.substring(userName, 0, 1)}">홍</span>
+            <span th:text="${userName}">홍길동</span>
+            <span>/</span>
+            <a th:href="@{/logout}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- 메인 2단 -->
+    <main class="main">
+
+        <!-- 좌측 : 오늘 날짜 -->
+        <section class="panel-left">
+            <div class="big-date" th:text="${bigDay}">00</div>
+            <div class="date-caption">
+                <span class="weekday" th:text="${weekday}">MONDAY</span>
+                <span th:text="${dateText}">01 January 2026</span>
+            </div>
+            <div class="logo">WC</div>
+        </section>
+
+        <!-- 우측 : 프로필 수정 -->
+        <section class="panel-right">
+            <div class="panel-right-inner">
+                <h1 class="auth-title">Profile</h1>
+                <form class="auth-form" method="post" th:action="@{/profile}" enctype="multipart/form-data">
+
+                    <!-- 프로필 사진 -->
+                    <div class="field avatar-field">
+                        <label>Photo</label>
+                        <div class="avatar-picker">
+                            <img id="avatarPreview" class="avatar-preview"
+                                 th:if="${profileImage != null}" th:src="@{'/uploads/' + ${profileImage}}" alt="프로필 사진">
+                            <span id="avatarPreviewFallback" class="avatar-preview-fallback"
+                                  th:unless="${profileImage != null}" th:text="${#strings.substring(userName, 0, 1)}">홍</span>
+                            <label for="profileImage" class="avatar-upload-btn">사진 선택</label>
+                            <input type="file" id="profileImage" name="profileImage" accept="image/*" style="display:none;">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="username">ID</label>
+                        <input type="text" id="username" th:value="${username}" disabled>
+                    </div>
+                    <div class="field">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" th:value="${name}" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">New Password</label>
+                        <input type="password" id="password" name="password" placeholder="변경할 때만 입력하세요">
+                    </div>
+                    <div class="book-row">
+                        <button type="submit" class="book-btn">Save</button>
+                        <a th:href="@{/calendar}" class="cancel-edit-btn">캘린더로 돌아가기</a>
+                    </div>
+                </form>
+                <p class="msg" th:text="${msg}"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="footer">
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+    </footer>
+</div>
+
+<script th:src="@{/js/profile.js}"></script>
+</body>
+</html>

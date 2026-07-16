@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Calendar — Import</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+    <!-- 상단 네비게이션 -->
+    <nav class="topnav">
+        <div class="nav-left"></div>
+        <div class="nav-right">
+            <img th:if="${profileImage != null}" th:src="@{'/uploads/' + ${profileImage}}" class="avatar-img" alt="프로필 사진">
+            <span th:unless="${profileImage != null}" class="avatar-fallback" th:text="${#strings.substring(userName, 0, 1)}">홍</span>
+            <a th:href="@{/profile}" class="profile-link" th:text="${userName}">홍길동</a>
+            <span>/</span>
+            <a th:href="@{/logout}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- 메인 2단 -->
+    <main class="main">
+
+        <!-- 좌측 : 안내 -->
+        <section class="panel-left compact">
+            <div class="import-intro">
+                <h2 class="import-intro-title">Import</h2>
+                <p>Google 캘린더 또는 Notion 데이터베이스에서 일정을 불러온 뒤,<br>
+                   원하는 항목만 골라 Team / Personal 캘린더에 추가할 수 있습니다.</p>
+                <a th:href="@{/calendar}" class="cancel-edit-btn">캘린더로 돌아가기</a>
+            </div>
+        </section>
+
+        <!-- 우측 : 연동 입력 + 미리보기 -->
+        <section class="panel-right">
+            <div class="panel-right-inner">
+
+                <!-- Google 캘린더 -->
+                <h1 class="auth-title">Google Calendar</h1>
+                <form class="auth-form" method="post" th:action="@{/import/google}">
+                    <div class="field">
+                        <label for="icalUrl">비공개 iCal 주소</label>
+                        <input type="url" id="icalUrl" name="icalUrl" th:value="${googleIcalUrl}"
+                               placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" required>
+                    </div>
+                    <div class="book-row">
+                        <button type="submit" class="book-btn">Google에서 불러오기</button>
+                    </div>
+                </form>
+
+                <!-- Notion 캘린더 -->
+                <h1 class="auth-title import-section-title">Notion Calendar</h1>
+                <form class="auth-form" method="post" th:action="@{/import/notion}">
+                    <div class="field">
+                        <label for="notionToken">Integration 토큰</label>
+                        <input type="password" id="notionToken" name="notionToken" th:value="${notionToken}" required>
+                    </div>
+                    <div class="field">
+                        <label for="notionDatabaseId">데이터베이스 ID</label>
+                        <input type="text" id="notionDatabaseId" name="notionDatabaseId" th:value="${notionDatabaseId}" required>
+                    </div>
+                    <div class="book-row">
+                        <button type="submit" class="book-btn">Notion에서 불러오기</button>
+                    </div>
+                </form>
+
+                <p class="msg" th:text="${msg}"></p>
+
+                <!-- 불러온 일정 미리보기 + 선택 추가 -->
+                <div th:if="${pendingImport != null and !pendingImport.isEmpty()}">
+                    <hr class="section-line">
+                    <p class="time-title">불러온 일정 (<span th:text="${#lists.size(pendingImport)}">0</span>건)</p>
+
+                    <form method="post" th:action="@{/import/add}">
+                        <div class="category-row">
+                            <select name="category">
+                                <option value="WORK">Team</option>
+                                <option value="PERSONAL">Personal</option>
+                            </select>
+                        </div>
+
+                        <div class="import-list">
+                            <label class="import-item" th:each="ev, idx : ${pendingImport}">
+                                <input type="checkbox" name="selectedIndex" th:value="${idx.index}" checked>
+                                <span class="import-item-text">
+                                    <span class="import-item-date" th:text="${ev.date} + ' · ' + ${ev.timeSlot}">2026-07-20 · 10:00 - 11:00</span>
+                                    <span class="import-item-title" th:text="${ev.title}">일정 제목</span>
+                                </span>
+                                <span class="import-source" th:text="${ev.source}">GOOGLE</span>
+                            </label>
+                        </div>
+
+                        <div class="book-row">
+                            <button type="submit" class="book-btn">선택 일정 캘린더에 추가</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="footer">
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+    </footer>
+</div>
+</body>
+</html>

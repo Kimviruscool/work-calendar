@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.5'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.mywork'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = '17'
+}
+
+// 사용자 정의 폴더 구조(src/java/web, src/resources) 에 맞춘 소스/리소스 경로
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/java']
+        }
+        resources {
+            // src/resources 아래 전부(application.properties, templates/, static/, database.sql) -> classpath 루트
+            srcDirs = ['src/resources']
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 웹 (Controller, 내장 톰캣)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // 화면 (Thymeleaf 템플릿 엔진)
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+    // DB 연결 (JdbcTemplate)
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+
+    // MySQL 드라이버
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // Lombok (Getter/Setter 자동 생성)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // WebSocket
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+
+    // Google 캘린더 iCal(.ics) 피드 파싱
+    implementation 'org.mnode.ical4j:ical4j:3.2.19'
+
+    // 테스트
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+bootJar {
+    archiveFileName = 'work-calendar.jar'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

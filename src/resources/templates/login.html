@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Calendar — Sign in</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+    <!-- 상단 네비게이션 -->
+    <nav class="topnav">
+        <div class="nav-left">
+            <a href="#">Calendar</a>
+            <a href="#" class="active">Sign in</a>
+            <a href="#">Schedule</a>
+        </div>
+        <div class="nav-right">
+            <span>KO</span><span>/</span><span>EN</span>
+        </div>
+    </nav>
+
+    <!-- 메인 2단 -->
+    <main class="main">
+
+        <!-- 좌측 : 오늘 날짜 -->
+        <section class="panel-left">
+            <div class="big-date" th:text="${bigDay}">00</div>
+            <div class="date-caption">
+                <span class="weekday" th:text="${weekday}">MONDAY</span>
+                <span th:text="${dateText}">01 January 2026</span>
+            </div>
+            <div class="logo">WC</div>
+        </section>
+
+        <!-- 우측 : 로그인 / 회원가입 -->
+        <section class="panel-right">
+            <div class="panel-right-inner">
+
+                <!-- 로그인 폼 -->
+                <div id="loginBox">
+                    <h1 class="auth-title">Sign in</h1>
+                    <form class="auth-form" method="post" th:action="@{/login}">
+                        <div class="field">
+                            <label for="username">ID</label>
+                            <input type="text" id="username" name="username" autocomplete="username" required>
+                        </div>
+                        <div class="field">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" autocomplete="current-password" required>
+                        </div>
+                        <div class="book-row">
+                            <button type="submit" class="book-btn">Login</button>
+                        </div>
+                    </form>
+                    <p class="auth-switch">계정이 없으신가요? <a onclick="toggleForm()">Join &rarr;</a></p>
+                </div>
+
+                <!-- 회원가입 폼 (기본 숨김) -->
+                <div id="joinBox" style="display:none;">
+                    <h1 class="auth-title">Join</h1>
+                    <form class="auth-form" method="post" th:action="@{/register}">
+                        <div class="field">
+                            <label for="j-name">Name</label>
+                            <input type="text" id="j-name" name="name" required>
+                        </div>
+                        <div class="field">
+                            <label for="j-username">ID</label>
+                            <input type="text" id="j-username" name="username" required>
+                        </div>
+                        <div class="field">
+                            <label for="j-password">Password</label>
+                            <input type="password" id="j-password" name="password" required>
+                        </div>
+                        <div class="book-row">
+                            <button type="submit" class="book-btn">Create account</button>
+                        </div>
+                    </form>
+                    <p class="auth-switch">이미 계정이 있으신가요? <a onclick="toggleForm()">Sign in &rarr;</a></p>
+                </div>
+
+                <p class="msg" th:text="${msg}"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="footer">
+        <a href="#" class="active">Work Calendar</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+    </footer>
+</div>
+
+<!-- 회원가입 에러(dup/empty)면 JOIN 폼을 바로 보여주기 위한 플래그 -->
+<script th:inline="javascript">
+    var showJoinOnLoad = /*[[${msg != null and (msg == '이미 사용 중인 아이디입니다.' or msg == '모든 항목을 입력해 주세요.')}]]*/ false;
+</script>
+<script th:src="@{/js/login.js}"></script>
+</body>
+</html>

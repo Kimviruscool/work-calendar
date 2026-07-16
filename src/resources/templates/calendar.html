@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Calendar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+    <!-- 상단 네비게이션 -->
+    <nav class="topnav">
+        <div class="nav-left">
+            <a th:href="@{/import}">Import</a>
+        </div>
+        <div class="nav-right">
+            <a th:href="@{/profile}" class="avatar-link">
+                <img th:if="${profileImage != null}" th:src="@{'/uploads/' + ${profileImage}}" class="avatar-img" alt="프로필 사진">
+                <span th:unless="${profileImage != null}" class="avatar-fallback" th:text="${#strings.substring(userName, 0, 1)}">홍</span>
+            </a>
+            <a th:href="@{/profile}" class="profile-link" th:text="${userName}">홍길동</a>
+            <span>/</span>
+            <a th:href="@{/logout}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- 메인 2단 -->
+    <main class="main">
+
+        <!-- 좌측 : 작게 축소한 날짜 + 메모지 스타일 스케줄 목록 -->
+        <section class="panel-left compact">
+            <div class="mini-date-header">
+                <span class="mini-day" id="miniDay">00</span>
+                <span class="mini-date-text">
+                    <span class="mini-weekday" id="miniWeekday"></span>
+                    <span id="miniDateText"></span>
+                </span>
+            </div>
+            <div class="memo-list" id="memoList"></div>
+        </section>
+
+        <!-- 우측 : 일정 등록/수정 패널 -->
+        <section class="panel-right">
+            <div class="panel-right-inner">
+
+                <!-- 카테고리 드롭다운 -->
+                <div class="category-row">
+                    <select id="categorySelect">
+                        <option value="WORK">Work / Business</option>
+                        <option value="PERSONAL">Private / Personal</option>
+                    </select>
+                </div>
+
+                <!-- 월 헤더 + 이동 화살표 -->
+                <div class="month-row">
+                    <span class="month-label" id="monthLabel"></span>
+                    <span class="month-arrows">
+                        <button type="button" id="prevMonth" aria-label="이전 달">&larr;</button>
+                        <button type="button" id="nextMonth" aria-label="다음 달">&rarr;</button>
+                    </span>
+                </div>
+
+                <!-- 캘린더 그리드 (JS 로 생성, 지난 날짜도 선택 가능) -->
+                <div class="cal-grid" id="calGrid"></div>
+
+                <!-- TIME 섹션 : 직접 시간 입력 -->
+                <hr class="section-line">
+                <p class="time-title">Time</p>
+                <div class="time-input-row">
+                    <div class="time-field">
+                        <label>시작</label>
+                        <div class="time-select-group">
+                            <select id="startHour" class="time-select"></select>
+                            <span class="time-colon">:</span>
+                            <select id="startMinute" class="time-select"></select>
+                        </div>
+                    </div>
+                    <div class="time-field">
+                        <label>종료</label>
+                        <div class="time-select-group">
+                            <select id="endHour" class="time-select"></select>
+                            <span class="time-colon">:</span>
+                            <select id="endMinute" class="time-select"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 제목 / 내용 메모지 -->
+                <div class="note-fields">
+                    <input type="text" id="titleInput" class="title-input" placeholder="제목" maxlength="100">
+                    <textarea id="contentInput" class="content-textarea" placeholder="내용을 입력하세요" maxlength="1000"></textarea>
+                </div>
+
+                <!-- SAVE 버튼 : 폼 전송 (신규 등록 / 수정 겸용) -->
+                <form method="post" th:action="@{/booking}" th:attr="data-update-action=@{/booking/update}" id="bookForm">
+                    <input type="hidden" name="category" id="formCategory">
+                    <input type="hidden" name="bookDate" id="formDate">
+                    <input type="hidden" name="timeSlot" id="formSlot">
+                    <input type="hidden" name="title" id="formTitle">
+                    <input type="hidden" name="content" id="formContent">
+                    <input type="hidden" name="bookingId" id="formBookingId">
+                    <div class="book-row">
+                        <button type="submit" class="book-btn">Save</button>
+                        <a href="#" class="cancel-edit-btn" id="cancelEditBtn" style="display:none;">편집 취소</a>
+                    </div>
+                </form>
+
+                <p class="msg" id="msgLine" th:text="${msg}"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="footer">
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+    </footer>
+</div>
+
+<!-- 일정 삭제용 숨김 폼 -->
+<form method="post" th:action="@{/booking/delete}" id="deleteForm" style="display:none;">
+    <input type="hidden" name="bookingId" id="deleteBookingId">
+</form>
+
+<!-- 서버(DB)에서 내려온 내 일정 목록을 JSON 으로 그대로 넘겨서 calendar.js 에서 사용 -->
+<script th:inline="javascript">
+    var bookings = /*[[${bookingList}]]*/ [];
+    console.log('[calendar.html] 내 일정 ' + bookings.length + '건 로드 완료');
+</script>
+<script th:src="@{/js/calendar.js}"></script>
+</body>
+</html>
